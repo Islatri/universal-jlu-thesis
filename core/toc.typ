@@ -39,13 +39,21 @@
         let fill-dots = box(width: 1fr, repeat[.])
         let body-text = it.element.body
         let chinese = ("一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五")
-        let ch = counter(heading).at(it.element.location()).first()
         set par(leading: 18pt, first-line-indent: 0em)
-        text(font: fonts.song)[
-          第#chinese.at(ch - 1)章 #body-text
-          #fill-dots
-          #counter(page).at(it.element.location()).first()
-        ]
+        if it.element.numbering != none {
+          let ch = counter(heading).at(it.element.location()).first()
+          text(font: fonts.song)[
+            第#chinese.at(ch - 1)章 #body-text
+            #fill-dots
+            #counter(page).at(it.element.location()).first()
+          ]
+        } else {
+          text(font: fonts.song)[
+            #body-text
+            #fill-dots
+            #counter(page).at(it.element.location()).first()
+          ]
+        }
       } else {
         it
       }
