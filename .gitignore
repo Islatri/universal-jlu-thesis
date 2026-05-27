@@ -315,6 +315,7 @@ TSWLatexianTemp*
 # Uncomment the next line to have this generated file ignored.
 #*Notes.bib
 
+works/
 works/*.*
 works/assets/*.*
 
@@ -322,6 +323,9 @@ works/assets/*.*
 assets/images/*.png
 assets/images/*.jpg
 assets/images/*.jpeg
+assets/images/*.puml
+assets/images/*.svg
 !assets/images/logo.png
 
 .claude/
+.git.zip
