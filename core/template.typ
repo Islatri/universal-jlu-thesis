@@ -76,6 +76,8 @@
   
   // 图表标题与正文间距统一为1.5em
   set figure(gap: 1.5em)
+  // 图表标题字号比正文小一号（正文12pt → 标题10.5pt）
+  show figure.caption: set text(size: 10.5pt)
 
   // 强制列表和图表后的段落恢复首行缩进
   show list: it => {

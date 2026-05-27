@@ -67,7 +67,7 @@
     page-header: context [
       #set text(size: 9pt, font: fonts.main + fonts.song, fill: black)
       #set par(spacing: 0.5em)
-      #align(center)[摘要]
+      #align(center)[摘  要]
       #line(length: 100%, stroke: black)
     ],
   )

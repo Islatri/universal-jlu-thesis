@@ -7,7 +7,7 @@
     header: context [
       #set text(size: 9pt, font: fonts.main + fonts.song, fill: black)
       #set par(spacing: 0.5em)
-      #align(center)[目录]
+      #align(center)[目  录]
       #line(length: 100%, stroke: black)
     ],
     footer: context {
