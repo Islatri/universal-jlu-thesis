@@ -7,7 +7,7 @@
     header: context [
       #set text(size: 9pt, font: fonts.main + fonts.song, fill: black)
       #set par(spacing: 0.5em)
-      #align(center)[目  录]
+      #align(center)[目#h(1em)录]
       #line(length: 100%, stroke: black)
     ],
     footer: context {
@@ -23,7 +23,7 @@
     
     // 目录标题（3号黑体，居中）
     #align(center)[
-      #text(size: 16pt, weight: "bold", font: fonts.hei)[目   录]
+      #text(size: 16pt, weight: "bold", font: fonts.hei)[目#h(1em)录]
     ]
     
     // 目录标题与内容之间的间距

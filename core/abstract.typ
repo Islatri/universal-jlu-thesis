@@ -59,7 +59,7 @@
 // 中文摘要
 #let chinese-abstract(content, keywords) = {
   base-abstract(
-    "摘  要", 
+    [摘#h(1em)要],
     content, 
     "关键词", 
     keywords,
@@ -67,7 +67,7 @@
     page-header: context [
       #set text(size: 9pt, font: fonts.main + fonts.song, fill: black)
       #set par(spacing: 0.5em)
-      #align(center)[摘  要]
+      #align(center)[摘#h(1em)要]
       #line(length: 100%, stroke: black)
     ],
   )
