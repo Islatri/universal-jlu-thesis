@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用说明与已知边界
+    url: https://github.com/Islatri/universal-jlu-thesis/blob/main/README.md
+    about: 先核对 Typst 版本、支持的入口、发布归档问题与格式差异记录。
+  - name: 贡献指南
+    url: https://github.com/Islatri/universal-jlu-thesis/blob/main/CONTRIBUTING.md
+    about: 本地环境、测试夹具、提交前检查与 Pull Request 要求。

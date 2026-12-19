@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""构建可独立解压使用的发布归档，以及 Typst Universe 注册表目录。"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import shutil
+import sys
+import tarfile
+import tomllib
+import zipfile
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
+
+SHARED_FILES = (
+    "typst.toml",
+    "lib.typ",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "AGENTS.md",
+    "RELEASING.md",
+    "thumbnail.png",
+)
+SHARED_DIRS = ("core", "assets", "template", "docs")
+ARCHIVE_ONLY_FILES = ("compile.cmd", "watch.cmd")
+ARCHIVE_ONLY_DIRS = ("tools", "scripts", "tests")
+EXCLUDED_NAMES = {".DS_Store", "Thumbs.db"}
+EXCLUDED_SUFFIXES = {".pdf", ".pyc"}
+
+
+def read_package(root: Path = ROOT) -> dict:
+    with (root / "typst.toml").open("rb") as handle:
+        data = tomllib.load(handle)
+    package = data.get("package")
+    if not isinstance(package, dict):
+        raise ValueError("typst.toml 缺少 [package]")
+    for key in ("name", "version", "entrypoint"):
+        if not isinstance(package.get(key), str) or not package[key]:
+            raise ValueError(f"typst.toml 的 package.{key} 缺失或不是字符串")
+    if not SEMVER.fullmatch(package["version"]):
+        raise ValueError(f"不支持的版本号: {package['version']}")
+    return package
+
+
+def copy_item(source: Path, destination: Path) -> None:
+    if source.is_dir():
+        shutil.copytree(source, destination, ignore=should_ignore)
+    elif source.is_file():
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+    else:
+        raise FileNotFoundError(f"缺少发布所需文件: {source}")
+
+
+def should_ignore(directory: str, names: list[str]) -> set[str]:
+    ignored = set()
+    for name in names:
+        path = Path(directory) / name
+        if name in EXCLUDED_NAMES or path.suffix.lower() in EXCLUDED_SUFFIXES:
+            ignored.add(name)
+        elif name == "__pycache__":
+            ignored.add(name)
+    return ignored
+
+
+def stage_package(destination: Path, *, archive: bool) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    files = SHARED_FILES + (ARCHIVE_ONLY_FILES if archive else ())
+    dirs = SHARED_DIRS + (ARCHIVE_ONLY_DIRS if archive else ())
+    for relative in files:
+        copy_item(ROOT / relative, destination / relative)
+    for relative in dirs:
+        copy_item(ROOT / relative, destination / relative)
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def make_zip(source: Path, target: Path) -> None:
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(source.rglob("*")):
+            if path.is_file():
+                archive.write(path, path.relative_to(source.parent).as_posix())
+
+
+def make_targz(source: Path, target: Path) -> None:
+    with tarfile.open(target, "w:gz") as archive:
+        archive.add(source, arcname=source.name)
+
+
+def write_release_notes(
+    target: Path, package: dict, archive_names: tuple[str, str], sums: dict[str, str]
+) -> None:
+    name = package["name"]
+    version = package["version"]
+    repository = package.get("repository", "").rstrip("/")
+    changelog = f"{repository}/blob/v{version}/CHANGELOG.md" if repository else "CHANGELOG.md"
+    lines = [
+        f"# {name} v{version}",
+        "",
+        "## 下载",
+        "",
+        f"- `{archive_names[0]}`：Linux/macOS 用户推荐。",
+        f"- `{archive_names[1]}`：Windows 用户推荐。",
+        "",
+        "解压后可在目录根执行：",
+        "",
+        "```bash",
+        "typst compile --root . template/jlu-bachelor-thesis.typ",
+        "```",
+        "",
+        "## SHA256 校验和",
+        "",
+        "```text",
+        f"{sums[archive_names[0]]}  {archive_names[0]}",
+        f"{sums[archive_names[1]]}  {archive_names[1]}",
+        "```",
+        "",
+        "Windows PowerShell 可使用 `Get-FileHash <文件> -Algorithm SHA256` 校验；",
+        "Linux/macOS 可执行 `sha256sum -c SHA256SUMS.txt`。",
+        "",
+        "## 变更记录",
+        "",
+        f"详见 [CHANGELOG.md]({changelog})。",
+        "",
+    ]
+    target.write_text("\n".join(lines), encoding="utf-8")
+
+
+def build(root: Path, output: Path, *, expected_version: str | None, registry: bool) -> None:
+    package = read_package(root)
+    version = package["version"]
+    if expected_version is not None and expected_version != version:
+        raise ValueError(f"发布版本不匹配: 期望 {expected_version}，typst.toml 为 {version}")
+
+    output = output.resolve()
+    if output == root or output == root.parent:
+        raise ValueError("输出目录不能是仓库根目录或它的父目录")
+    output.mkdir(parents=True, exist_ok=True)
+
+    staging = output / "_staging"
+    if staging.exists():
+        shutil.rmtree(staging)
+
+    base_name = f"{package['name']}-{version}"
+    archive_root = staging / base_name
+    stage_package(archive_root, archive=True)
+
+    zip_name = f"{base_name}.zip"
+    tar_name = f"{base_name}.tar.gz"
+    zip_path = output / zip_name
+    tar_path = output / tar_name
+    make_zip(archive_root, zip_path)
+    make_targz(archive_root, tar_path)
+    sums = {zip_name: sha256(zip_path), tar_name: sha256(tar_path)}
+    (output / "SHA256SUMS.txt").write_text(
+        "\n".join(f"{sums[name]}  {name}" for name in (tar_name, zip_name)) + "\n",
+        encoding="utf-8",
+    )
+    write_release_notes(output / "RELEASE_NOTES.md", package, (tar_name, zip_name), sums)
+
+    if registry:
+        registry_root = output / "registry" / package["name"] / version
+        if registry_root.parent.exists():
+            shutil.rmtree(registry_root.parent)
+        stage_package(registry_root, archive=False)
+
+    shutil.rmtree(staging)
+    print(f"已构建 {tar_name}（{tar_path.stat().st_size} bytes）")
+    print(f"已构建 {zip_name}（{zip_path.stat().st_size} bytes）")
+    if registry:
+        print(f"已构建注册表目录 {registry_root}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        encoding = getattr(stream, "encoding", None) or "utf-8"
+        try:
+            "发布构建".encode(encoding)
+        except (LookupError, UnicodeEncodeError):
+            if hasattr(stream, "reconfigure"):
+                stream.reconfigure(encoding="utf-8", errors="replace")
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=ROOT / "dist", help="输出目录（默认 dist）")
+    parser.add_argument("--expect-version", help="要求 typst.toml 与此版本一致")
+    parser.add_argument("--registry", action="store_true", help="同时创建 Typst Universe 目录")
+    args = parser.parse_args(argv)
+
+    try:
+        build(ROOT, args.out, expected_version=args.expect_version, registry=args.registry)
+    except (OSError, ValueError, tarfile.TarError, zipfile.BadZipFile) as exc:
+        print(f"构建失败: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

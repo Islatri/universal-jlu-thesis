@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Distribution previews are binary files; keep them out of text diff checks.
+*.pdf binary
+*.png binary

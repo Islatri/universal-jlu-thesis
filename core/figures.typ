@@ -1,31 +1,18 @@
-// 图片插入函数
-#let insert-figure(
-  path,
-  caption: "",
-  label: none,
-  width: 90%,
-  placement: auto
-) = {
-  figure(
-    image(path, width: width),
-    caption: caption,
-    placement: placement,
-  )
-}
-
-// 图表编号设置
+// 返回用于 `set figure(numbering: ...)` 的编号规格。
 #let figure-numbering-setup(style: "chapter") = {
   if style == "global" {
-    set figure(numbering: "1")
+    "1"
   } else if style == "chapter" {
-    set figure(numbering: n => {
+    n => {
       let ch = counter(heading.where(level: 1)).get().first()
-      [#ch.#n]
-    })
+      numbering("1.1", ch, n)
+    }
   } else if style == "chapter-dash" {
-    set figure(numbering: n => {
+    n => {
       let ch = counter(heading.where(level: 1)).get().first()
-      [#ch-#n]
-    })
+      numbering("1-1", ch, n)
+    }
+  } else {
+    panic("unsupported figure numbering style: " + repr(style))
   }
 }

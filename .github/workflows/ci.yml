@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        typst-version: ["0.14.0", "0.14.2"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Typst
+        uses: typst-community/setup-typst@v3
+        with:
+          typst-version: ${{ matrix.typst-version }}
+
+      - name: Install Linux fonts and Python test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y fonts-noto-cjk fonts-liberation fonts-dejavu-core
+          python -m pip install --disable-pip-version-check -r requirements-dev.txt
+
+      - name: Check repository metadata and documentation
+        run: python scripts/check_repository.py
+
+      - name: Run Typst and packaging regression tests
+        run: python tests/test_revival.py
+
+      - name: Build release archives
+        run: python scripts/build_release.py --out dist --registry
+
+      - name: Upload release build from the latest tested Typst
+        if: matrix.typst-version == '0.14.2'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build
+          path: dist/
+          if-no-files-found: error

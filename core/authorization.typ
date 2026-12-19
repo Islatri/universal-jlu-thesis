@@ -10,7 +10,11 @@
   date: auto,
 ) = {
   let final-date = if date == auto { datetime.today() } else { date }
-  let display-date = final-date.display("[year]年[month]月[day]日")
+  let display-date = if type(final-date) == str {
+    final-date
+  } else {
+    final-date.display("[year]年[month]月[day]日")
+  }
 
   page[
     #set text(font: ("Times New Roman", "FangSong"), size: 12pt, lang: "zh", region: "cn")
@@ -34,7 +38,7 @@
     #align(left)[
       #set par(first-line-indent: 0em)
       #text(size: 14pt, font: fonts.fang)[
-        #h(8em)#text(weight: "bold")[保密]□, 在#box(width: 2em, stroke: (bottom: 0.5pt))[]年解密后适用本授权书。
+        #h(8em)#text(weight: "bold")[保密]#if confidential [☑] else [□]，在#box(width: 2em, stroke: (bottom: 0.5pt))[]年解密后适用本授权书。
       ]
     ]
 
@@ -47,7 +51,7 @@
 
     #align(left)[
       #text(size: 14pt, font: fonts.fang)[
-        #h(6em)#text(weight: "bold")[不保密]#text(font: ("Segoe UI Symbol", "Times New Roman"))[☑]。
+        #h(6em)#text(weight: "bold")[不保密]#if confidential [□] else [☑]。
       ]
     ]
 

@@ -3,154 +3,106 @@ name: Release Archives
 on:
   push:
     tags:
-      - v*
+      - "v*"
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (without v prefix)'
+        description: "要构建的版本号（不带 v 前缀，必须与 typst.toml 一致）"
         required: true
-
-env:
-  PKG_NAME: universal-jlu-thesis
+        type: string
+      publish:
+        description: "是否创建或更新 GitHub Release；默认只构建"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
-  contents: write
-  packages: read
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  create-release:
+  release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Get version from tag
-        id: get_version
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Typst
+        uses: typst-community/setup-typst@v3
+        with:
+          typst-version: "0.14.2"
+
+      - name: Resolve version
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            VERSION="${{ github.event.inputs.version }}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="$INPUT_VERSION"
           else
-            VERSION=${GITHUB_REF#refs/tags/v}
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'; then
+            echo "无效版本号: $VERSION" >&2
+            exit 1
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Version: ${VERSION}"
 
-      - name: Create template archive
+      - name: Install dependencies and fonts
         run: |
-          # 创建临时目录结构
-          TEMP_DIR="${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}"
-          mkdir -p "${TEMP_DIR}"
-          
-          # 复制template文件
-          cp -r template/* "${TEMP_DIR}/"
-          cp typst.toml "${TEMP_DIR}/"
-          cp LICENSE "${TEMP_DIR}/"
-          cp README.md "${TEMP_DIR}/"
-          cp CHANGELOG.md "${TEMP_DIR}/" 2>/dev/null || true
-          
-          # 创建tar.gz压缩包
-          tar -czf "${TEMP_DIR}.tar.gz" "${TEMP_DIR}"
-          
-          # 创建zip压缩包（Windows用户友好）
-          zip -r "${TEMP_DIR}.zip" "${TEMP_DIR}" -q
-          
-          echo "Archive files created successfully"
-          ls -lh "${TEMP_DIR}".*
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y fonts-noto-cjk fonts-liberation fonts-dejavu-core
+          python -m pip install --disable-pip-version-check -r requirements-dev.txt
 
-      - name: Generate checksums
-        id: checksums
+      - name: Verify repository and regression tests
         run: |
-          VERSION=${{ steps.get_version.outputs.version }}
-          ARCHIVE_TAR="${{ env.PKG_NAME }}-${VERSION}.tar.gz"
-          ARCHIVE_ZIP="${{ env.PKG_NAME }}-${VERSION}.zip"
-          
-          # 生成SHA256校验和
-          sha256sum "${ARCHIVE_TAR}" > "SHA256SUMS.txt"
-          sha256sum "${ARCHIVE_ZIP}" >> "SHA256SUMS.txt"
-          
-          # 保存校验和用于Release描述
-          TAR_SHA256=$(sha256sum "${ARCHIVE_TAR}" | awk '{print $1}')
-          ZIP_SHA256=$(sha256sum "${ARCHIVE_ZIP}" | awk '{print $1}')
-          
-          echo "tar_sha256=${TAR_SHA256}" >> "$GITHUB_OUTPUT"
-          echo "zip_sha256=${ZIP_SHA256}" >> "$GITHUB_OUTPUT"
-          
-          echo "Checksums generated:"
-          cat SHA256SUMS.txt
+          python scripts/check_repository.py
+          python tests/test_revival.py
 
-      - name: Create Release Notes
-        id: release_notes
-        run: |
-          cat > release_notes.md << 'EOF'
-          # ${{ env.PKG_NAME }} v${{ steps.get_version.outputs.version }}
-          
-          ## 下载
-          
-          本发布包含以下文件：
-          
-          - `${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}.tar.gz` - Linux/macOS用户推荐
-          - `${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}.zip` - Windows用户推荐
-          
-          ## SHA256校验和
-          
-          用于验证下载文件的完整性：
-          
-          ```
-          tar.gz: ${{ steps.checksums.outputs.tar_sha256 }}
-          zip:    ${{ steps.checksums.outputs.zip_sha256 }}
-          ```
-          
-          ### 验证方法
-          
-          **Linux/macOS:**
-          ```bash
-          sha256sum -c SHA256SUMS.txt
-          ```
-          
-          **Windows PowerShell:**
-          ```powershell
-          # 验证tar.gz
-          $(Get-FileHash "${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}.tar.gz" -Algorithm SHA256).Hash
-          
-          # 验证zip
-          $(Get-FileHash "${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}.zip" -Algorithm SHA256).Hash
-          ```
-          
-          ## 包含内容
-          
-          本发布包包含以下文件：
-          - 模板文件（template/）
-          - typst.toml 配置文件
-          - LICENSE 许可证
-          - README.md 说明文档
-          - CHANGELOG.md 更新日志
-          
-          ## 更新日志
-          
-          详见 [CHANGELOG.md](./CHANGELOG.md)
-          EOF
-          cat release_notes.md
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.get_version.outputs.version }}
-          name: ${{ env.PKG_NAME }} v${{ steps.get_version.outputs.version }}
-          body_path: release_notes.md
-          files: |
-            ${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}.tar.gz
-            ${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}.zip
-            SHA256SUMS.txt
+      - name: Build release archives
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python scripts/build_release.py --out dist --expect-version "$VERSION"
 
-      - name: Summary
+      - name: Upload build for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-archives-${{ steps.version.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+
+      - name: Create or update GitHub Release
+        if: github.event_name == 'push' || inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          echo "✅ Release created successfully!"
-          echo ""
-          echo "📦 Package: ${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}"
-          echo "🏷️  Tag: v${{ steps.get_version.outputs.version }}"
-          echo "📁 Files:"
-          echo "   - ${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}.tar.gz"
-          echo "   - ${{ env.PKG_NAME }}-${{ steps.get_version.outputs.version }}.zip"
-          echo "   - SHA256SUMS.txt"
+          set -euo pipefail
+          TAG="v${VERSION}"
+          TITLE="universal-jlu-thesis v${VERSION}"
+          ASSETS=(
+            "dist/universal-jlu-thesis-${VERSION}.tar.gz"
+            "dist/universal-jlu-thesis-${VERSION}.zip"
+            "dist/SHA256SUMS.txt"
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --verify-tag --title "$TITLE" --notes-file dist/RELEASE_NOTES.md
+          else
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --target "${GITHUB_SHA}" --title "$TITLE" --notes-file dist/RELEASE_NOTES.md
+          fi

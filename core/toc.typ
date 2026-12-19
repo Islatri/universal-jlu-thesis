@@ -1,6 +1,6 @@
 #import "fonts.typ": *
 
-#let make-toc() = {
+#let make-toc(depth: 2) = {
   set page(
     paper: "a4",
     margin: (top: 20mm, bottom: 20mm, left: 30mm, right: 30mm),
@@ -35,7 +35,8 @@
 
     #outline(
       title: none,
-      indent: 2em
+      indent: 2em,
+      depth: depth,
     )
 
     #pagebreak()

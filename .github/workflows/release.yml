@@ -1,69 +1,106 @@
 name: Package and push to registry repo
 
 on:
-  push:
-    tags: [ v* ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "要打包的版本号（必须与 typst.toml 一致）"
+        required: true
+        type: string
+      publish:
+        description: "是否推送到注册表仓库分支；默认只构建"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-${{ inputs.version }}
+  cancel-in-progress: false
 
 env:
   REGISTRY_REPO: Islatri/typst-packages
   PATH_PREFIX: packages/preview
+  PKG_NAME: universal-jlu-thesis
 
 jobs:
-  release:
+  registry:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup typst
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Typst
         uses: typst-community/setup-typst@v3
         with:
-          typst-version: latest
+          typst-version: "0.14.2"
 
-      - name: Determine and check package metadata
+      - name: Install dependencies and fonts
         run: |
-          PKG_NAME="universal-jlu-thesis"
-          VERSION=$(grep '^version' typst.toml | head -1 | cut -d'"' -f2)
-          echo "PKG_NAME=${PKG_NAME}" >> "${GITHUB_ENV}"
-          echo "PKG_VERSION=${VERSION}" >> "${GITHUB_ENV}"
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y fonts-noto-cjk fonts-liberation fonts-dejavu-core
+          python -m pip install --disable-pip-version-check -r requirements-dev.txt
 
-          if [[ "${GITHUB_REF_NAME}" != "v${VERSION}" ]]; then
-            echo "版本号不匹配: ${VERSION} vs ${GITHUB_REF_NAME}" >&2
-            exit 1
-          fi
-
-      - name: Build package
+      - name: Verify repository and regression tests
         run: |
-          mkdir -p out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}
-          # 复制所有需要的文件和文件夹
-          cp -r core out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}/
-          cp -r assets out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}/
-          cp -r template out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}/
-          # 删除 template 中的 PDF 文件
-          find out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}/template -name "*.pdf" -delete
-          cp lib.typ out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}/
-          cp typst.toml out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}/
-          cp LICENSE out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}/
-          cp README.md out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}/
-          cp thumbnail.png out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}/
+          python scripts/check_repository.py
+          python tests/test_revival.py
+
+      - name: Build registry package
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python scripts/build_release.py --out dist --expect-version "$VERSION" --registry
+
+      - name: Upload registry package for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-package-${{ inputs.version }}
+          path: dist/registry/
+          if-no-files-found: error
 
       - name: Checkout package registry
+        if: inputs.publish == true
         uses: actions/checkout@v4
         with:
           repository: ${{ env.REGISTRY_REPO }}
           token: ${{ secrets.REGISTRY_TOKEN }}
-          path: typst-packages
+          path: registry-repo
 
-      - name: Release package
+      - name: Push non-force branch for manual review
+        if: inputs.publish == true
+        env:
+          VERSION: ${{ inputs.version }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
         run: |
-          mkdir -p "typst-packages/${{ env.PATH_PREFIX }}/${{ env.PKG_NAME }}"
-          cp -r "out/${{ env.PKG_NAME }}/${{ env.PKG_VERSION }}" \
-                "typst-packages/${{ env.PATH_PREFIX }}/${{ env.PKG_NAME }}/"
-
-          cd typst-packages
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-          git checkout -b "${{ env.PKG_NAME }}-${{ env.PKG_VERSION }}"
-          git add .
-          git commit -m "${{ env.PKG_NAME }}: ${{ env.PKG_VERSION }}"
-          git push --set-upstream origin "${{ env.PKG_NAME }}-${{ env.PKG_VERSION }}" --force
+          set -euo pipefail
+          if [ -z "$REGISTRY_TOKEN" ]; then
+            echo "未配置 REGISTRY_TOKEN，无法推送注册表分支" >&2
+            exit 1
+          fi
+          DESTINATION="registry-repo/${PATH_PREFIX}/${PKG_NAME}"
+          mkdir -p "$DESTINATION"
+          if [ -e "$DESTINATION/${VERSION}" ]; then
+            echo "注册表中已存在 ${PKG_NAME} ${VERSION}，拒绝覆盖" >&2
+            exit 1
+          fi
+          cp -r "dist/registry/${PKG_NAME}/${VERSION}" "$DESTINATION/${VERSION}"
+          cd registry-repo
+          BRANCH="${PKG_NAME}-${VERSION}"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "远端分支 ${BRANCH} 已存在，拒绝覆盖" >&2
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add "${PATH_PREFIX}/${PKG_NAME}/${VERSION}"
+          git commit -m "${PKG_NAME}: ${VERSION}"
+          git push origin "HEAD:refs/heads/${BRANCH}"

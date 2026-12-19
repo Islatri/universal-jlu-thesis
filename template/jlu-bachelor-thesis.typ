@@ -1,7 +1,7 @@
 #import "../lib.typ": jlu-bachelor, formula
 
-// 编译命令: typst compile jlu-bachelor-thesis.typ
-// 实时预览: typst watch jlu-bachelor-thesis.typ
+// 在仓库根目录编译: typst compile --root . template/jlu-bachelor-thesis.typ
+// 在仓库根目录预览: typst watch --root . template/jlu-bachelor-thesis.typ
 
 #let bib = bibliography("refs.bib", style: "gbt-7714-2015-numeric.csl", title: none)
 
@@ -776,11 +776,3 @@ MoeMoe-CNN的发展将带来深远的社会影响@social_impact2024 。在*经�
 在市场竞争方面，我们也面临多个挑战。首先是*竞争加剧*的问题。越来越多的公司进入萌AI领域，市场竞争变得激烈，我们的对策是持续进行技术创新，建立技术护城河。其次是*商业模式创新*的问题。需要找到可持续的盈利模式是关键，我们的对策是探索多元化的商业模式，建立完整的生态系统。第三是*标准化需求*的问题。行业缺乏统一的技术标准，我们的对策是主导行业标准制定，推动技术的标准化。
 
 通过MoeMoe-CNN的成功应用，我们看到了萌AI技术改变世界的巨大潜力～Ciallo～(∠・ω< )⌒☆ 让我们一起期待这个充满爱与梦想的萌AI时代的到来！
-
-= 结论 ～Ciallo精神永远传承～ <chap:conclusion>
-
-// 结论内容已在模板配置中定义，这里可以添加补充内容
-
-通过本研究，我们成功地将Ciallo精神融入到了人工智能技术中，创造了一个真正理解萌文化的AI系统。这不仅是技术上的突破，更是对二次元文化的深度理解和传承～
-
-正如那句经典的话："Ciallo～(∠・ω< )⌒☆"，愿萌文化的美好永远伴随着我们，在AI的帮助下传播到世界的每一个角落！

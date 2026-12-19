@@ -1,0 +1,52 @@
+name: Feature request
+description: 建议新能力、格式支持、测试、文档或维护改进
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题或缺口
+      description: 现在不能做什么？请附学院要求、官方资料或代码位置作为依据。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议范围
+      description: 应该改什么，明确不做什么；如果会改变默认版式，请写明迁移影响。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 评审如何确认完成？请给出可复现的验证方式。
+      placeholder: |
+        - [ ] 合成夹具覆盖正整数根和两种状态
+        - [ ] 示例与归档均通过编译
+        - [ ] README、使用说明和 CHANGELOG 已同步
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 领域
+      options:
+        - 模板排版与格式
+        - 标题、图表或页码
+        - 参考文献
+        - 工具脚本
+        - 测试与 CI
+        - 文档与贡献基础设施
+        - 发布与打包
+        - 其他
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 我已搜索现有 Issue，本请求不包含凭据、真实论文或私人数据。
+          required: true

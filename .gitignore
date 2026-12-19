@@ -319,7 +319,7 @@ works/
 works/*.*
 works/assets/*.*
 
-# 除了logo.png以外的图片资源，否则cover部分会编译报错。
+# 只有 logo.png 随仓库分发；其他论文图片由使用者自行放置。
 assets/images/*.png
 assets/images/*.jpg
 assets/images/*.jpeg
@@ -329,3 +329,5 @@ assets/images/*.svg
 
 .claude/
 .git.zip
+/dist/
+__pycache__/

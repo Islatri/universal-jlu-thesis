@@ -1,0 +1,74 @@
+name: Bug report
+description: 报告可复现的编译、编号、版式、文档或工具缺陷
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请勿上传真实论文、姓名、学号、签名、本地路径或 Token；优先提供最小合成样本。
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，没有找到重复报告。
+          required: true
+        - label: 我没有在报告中附带私人数据、账号令牌或其他敏感信息。
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本与提交
+      description: Universal JLU Thesis 的 Tag 或 commit SHA，以及 Typst 版本。
+      placeholder: "v1.0.2 / commit 7968a54 / Typst 0.14.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 受影响部分
+      options:
+        - 模板编译与核心排版
+        - 封面、摘要、目录或授权书
+        - 图表与标题编号
+        - 参考文献
+        - 字符统计等工具脚本
+        - 发布归档与 CI
+        - 文档或示例
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 操作系统、Typst 版本、Python 版本（如相关）、可用字体。
+      placeholder: "Windows 11, Typst 0.14.2, Python 3.11, SimSun/SimHei 已安装"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 给出最小合成 `.typ` 输入、命令与参数，不要粘贴私人论文内容。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果与错误信息
+      description: 粘贴完整错误或日志（先确认其中没有个人数据）。
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 相关的学院要求版本、设计说明、排查记录或拟议修复。

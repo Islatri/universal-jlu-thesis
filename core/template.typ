@@ -1,11 +1,10 @@
-#import "layout.typ": *
-#import "fonts.typ": *
+#import "layout.typ": cover-style
+#import "fonts.typ": fonts
 #import "cover.typ": *
 #import "commitment.typ": *
 #import "authorization.typ": *
 #import "abstract.typ": *
 #import "toc.typ": *
-#import "headings.typ": *
 #import "figures.typ": *
 #import "bibliography.typ": *
 #import "utils.typ": *
@@ -36,6 +35,7 @@
   keywords-cn: (),
   abstract-en: [],
   keywords-en: (),
+  toc-depth: 2,
   
   conclusion: [],
   achievement: none,
@@ -51,9 +51,13 @@
   // 承诺书参数
   commitment-signature-img: none,
   commitment-signature-height: 2.5em,
+  commitment-date: auto,
 
   body
 ) = {
+  let numbering-style = figure-options.at("numbering-style", default: "chapter")
+  let chapter-numbered-figures = numbering-style != "global"
+
   // 全局字体设置
   set text(
     font: fonts.main + fonts.cjk,
@@ -113,10 +117,9 @@
   show math.equation: set block(above: 1.5em, below: 1.5em)
 
   // 设置标题编号（一级用中文「第X章」，其余用阿拉伯数字）
-  let chinese-nums = ("一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五")
   set heading(numbering: (..nums) => {
     if nums.pos().len() == 1 {
-      [第#chinese-nums.at(nums.pos().first() - 1)章]
+      [第#chinese-number(nums.pos().first())章#h(0.5em)]
     } else {
       nums.pos().map(str).join(".")
     }
@@ -124,7 +127,10 @@
 
   // 标题样式设置
   show heading.where(level: 1): it => {
-    counter(figure).update(0)
+    if chapter-numbered-figures {
+      counter(figure.where(kind: image)).update(0)
+      counter(figure.where(kind: table)).update(0)
+    }
     v(21pt, weak: true)
     set par(first-line-indent: 0em)
     align(center)[
@@ -143,7 +149,8 @@
     set par(first-line-indent: 0em)
     align(left)[
       #text(size: 14pt, weight: "bold", font: fonts.main + fonts.song)[
-        #counter(heading).display() #it.body
+        #if it.numbering != none [#counter(heading).display()#h(0.5em)]
+        #it.body
       ]
     ]
     v(3pt)
@@ -154,7 +161,8 @@
     set par(first-line-indent: 0em)
     align(left)[
       #text(size: 12pt, font: fonts.main + fonts.song)[
-        #counter(heading).display() #it.body
+        #if it.numbering != none [#counter(heading).display()#h(0.5em)]
+        #it.body
       ]
     ]
     v(3pt)
@@ -165,23 +173,14 @@
     set par(first-line-indent: 0em)
     align(left)[
       #text(size: 12pt, font: fonts.main + fonts.song)[
-        #counter(heading).display() #it.body
+        #if it.numbering != none [#counter(heading).display()#h(0.5em)]
+        #it.body
       ]
     ]
   }
   
   // 图表编号设置
-  // figure-numbering-setup(style: figure-options.numbering-style)
-  show heading.where(level: 1): it => {
-    counter(figure.where(kind: image)).update(0)
-    counter(figure.where(kind: table)).update(0)
-    it
-  }
-
-  set figure(numbering: n => {
-    let ch = counter(heading.where(level: 1)).get().first()
-    [#(ch)-#(n)]
-  })
+  set figure(numbering: figure-numbering-setup(style: numbering-style))
   
   // 安全获取日期，提供默认值
   let thesis-date = thesis-info.at("date", default: auto)
@@ -203,7 +202,11 @@
   )
   
   // 承诺书
-  commitment-page(signature-img: commitment-signature-img, signature-height: commitment-signature-height)
+  commitment-page(
+    signature-img: commitment-signature-img,
+    signature-height: commitment-signature-height,
+    date: commitment-date,
+  )
   
   // 版权使用授权书
   authorization-page(
@@ -222,7 +225,7 @@
   english-abstract(abstract-en, keywords-en)
   
   // 目录
-  make-toc()
+  make-toc(depth: toc-depth)
   
   // 正文开始
   set page(
@@ -238,7 +241,7 @@
         #let last-heading = relevant-headings.last()
         #align(center)[
           #if last-heading.numbering != none [
-            第#counter(heading).at(last-heading.location()).first()章 #last-heading.body
+            第#chinese-number(counter(heading).at(last-heading.location()).first())章 #last-heading.body
           ] else [
             #last-heading.body
           ]

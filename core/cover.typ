@@ -18,6 +18,7 @@
         #set align(center + top) // 改为顶部对齐，避免单行时居中到中间
         #set text(size: font-size, font: font-family)
         #set par(leading: 1em) // 设置行间距
+        #set par(justify: false, first-line-indent: 0em)
         #content
       ]
     ),
@@ -184,7 +185,7 @@
     // 中英文题目表格 - 调整为无间距的网格布局
     #grid(
       columns: (auto, 310pt),
-      column-gutter: 0pt, // 移除列间距
+      column-gutter: 8pt,
       row-gutter: 15pt,
       align: (left, center),
       

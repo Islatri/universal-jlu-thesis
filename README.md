@@ -1,350 +1,101 @@
-# 吉林大学毕业设计论文模板 | Jilin University Bachelor Thesis Typst Template
+# 吉林大学毕业设计论文模板
 
-[![Typst Package](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2FIslatri%2Funiversal-jlu-thesis%2Frefs%2Fheads%2Fmain%2Ftypst.toml&query=%24.package.version&prefix=v&logo=typst&label=package&color=239dae)](https://typst.app/universe/package/universal-jlu-thesis)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![CI](https://github.com/Islatri/universal-jlu-thesis/actions/workflows/ci.yml/badge.svg)](https://github.com/Islatri/universal-jlu-thesis/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-一个优雅、易用的吉林大学毕业设计论文 Typst 模板，遵循学校的官方格式要求。 | A elegant and easy-to-use Typst template for Jilin University (a university in China) bachelor's thesis, fully compliant with the official formatting requirements.
+`universal-jlu-thesis` 是面向吉林大学本科毕业论文（设计）的 Typst 模板，采用 `core/` 模块与可直接修改的 `template/` 示例。它是民间开源项目，不是学校或学院的官方发布物。
 
-![jlu-dev-cover.png](https://s3.bmp.ovh/2026/04/23/q4ufIinO.png)
+![模板封面](thumbnail.png)
 
-> **警告：本模板为民间开源项目**，非官方出品，使用前请了解：
->
-> - 模板可能不被学校认可
-> - 正式提交时，请务必**提前验证格式是否符合要求**
-> - 建议保持源文件备份，以便随时转换至 Word 或 LaTeX
+## 支持范围
 
-## 关于本项目
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| 本科毕业论文（设计） | 支持 | 当前维护的唯一入口是 `jlu-bachelor`；硕士、博士入口已移除 |
+| Typst 0.14.0 / 0.14.2 | 已验证 | 本地验证使用 Windows；CI 在 Ubuntu 上运行同一组检查 |
+| 学院或学校格式完全符合 | 未保证 | 各院系要求与版本不同，提交前必须按所在学院最新文件逐项核对 |
+| 在线编辑 | 有限支持 | Typst Web App 需自行上传合法拥有的中文字体；建议本地编译 |
 
-[Typst](https://typst.app/) 是使用 Rust 语言开发的全新文档排版系统，具有 Markdown 级别的简洁语法和 LaTeX 级别的专业排版能力。与 LaTeX 相比，Typst 提供了更快的编译速度、更直观的语法和更便捷的开发体验。
+仓库中的 [格式核对现状](docs/checklist-规范符合性检查.md) 列出了仍存在的排版差异。不要把模板能编译等同于已经通过学院格式审查。
 
-**universal-jlu-thesis** 是一套基于 Typst 的吉林大学毕业设计论文模板，遵循学校官方的格式要求，参考了 [universal-hit-thesis](https://github.com/hitszosa/universal-hit-thesis) 的设计思路，目前支持本科毕业设计论文格式。
+## 安装
+
+需要 Typst 0.14.x；最低支持版本为 0.14.0。安装方式见 [Typst 仓库](https://github.com/typst/typst/releases/)。
 
 ## 快速开始
 
-### 使用方式 Ⅰ：本地编辑（推荐）
-
-这是最常见的使用方式，适合大多数用户。
-
-#### 前置要求
-
-首先安装 Typst，你可以通过以下方式之一进行安装：
-
-- 访问 [Typst GitHub 仓库](https://github.com/typst/typst/releases/) 下载最新版本的安装包
-- 如果使用 Scoop 包管理器：`scoop install typst`
-- 如果使用 Homebrew（macOS）：`brew install typst`
-
-安装完成后，确保 `typst` 命令在你的 `PATH` 环境变量中。
-
-#### 方法 A：从 Typst Universe 初始化（最快）
+Typst Universe 当前已发布的最新版本是 `0.1.7`，可能落后于本仓库。想直接使用已发布快照时：
 
 ```bash
-typst init @preview/universal-jlu-thesis:0.1.8
-cd universal-jlu-thesis
+typst init @preview/universal-jlu-thesis:0.1.7 my-thesis
+cd my-thesis
 typst compile jlu-bachelor-thesis.typ
 ```
 
-由于Typst官方感人的审核速度，我们建议你使用下面的方法。
-
-#### 方法 B：克隆仓库（开发者推荐）
+要使用本仓库当前版本和本文列出的修复，请克隆后编译示例：
 
 ```bash
 git clone https://github.com/Islatri/universal-jlu-thesis.git
 cd universal-jlu-thesis
-typst compile ./template/jlu-bachelor-thesis.typ --root ./
+typst compile --root . template/jlu-bachelor-thesis.typ
 ```
 
-#### 实时预览与编辑（开发者推荐）
+在仓库根目录执行 `typst watch --root . template/jlu-bachelor-thesis.typ` 可实时预览。Windows 用户也可以把 `template/` 的内容复制到 `works/`，修改 `works/jlu-bachelor-thesis.typ` 后运行 `.\compile.cmd` 或 `.\watch.cmd`；`works/` 已被 Git 忽略。
 
-使用以下命令进行Sample的实时预览（推荐搭配 VS Code + [Tinymist Typst](https://marketplace.visualstudio.com/items?itemName=myriad-dreamin.tinymist) 插件）：
+常用中文字体为 Times New Roman、宋体（SimSun）、黑体（SimHei）和楷体（KaiTi）。缺少字体时 Typst 会回退并给出警告，排版也会与示例不同；仓库不附带这些字体。在线编辑时请在 Typst Web App 中上传自己有权使用的字体文件。
+
+## 使用约定
+
+- 在 `template/jlu-bachelor-thesis.typ` 顶部通过 `#show: jlu-bachelor.with(...)` 配置题目、作者、摘要、结论和致谢。结论、致谢与参考文献由模板插入，正文中不要再次手写同名一级标题。
+- 参考文献先构造 Typst 的 `bibliography(...)` 对象，再传给 `bibliography` 参数；当前接口不接受 `bib-file`。示例见 [参考文献使用说明](docs/参考文献使用说明.md)。
+- `figure-options.numbering-style` 支持 `global`（图 1）、`chapter`（图 1.1，默认）和 `chapter-dash`（图 1-1）。`toc-depth` 默认是 2，即目录只列章和节。
+- `title-cn`、`title-en` 等封面字段以及摘要、关键词内容由使用者负责；模板会保留输入内容，不会替使用者校正事实或格式。
+- 授权书的 `authorization-confidential`、签名图片和日期，以及承诺书的签名图片、`commitment-date` 均可配置；详见 [版权使用授权书说明](docs/版权使用授权书说明.md)。
+
+## 工具
+
+统计 Typst 源文件中的中文字符（基于源文本近似统计，会包含剩余注释）：
 
 ```bash
-typst watch ./template/jlu-bachelor-thesis.typ --root ./
+python tools/CalculateChineseCharacters.py template/jlu-bachelor-thesis.typ
 ```
 
-你也可以使用文件夹下提供的.cmd脚本进行编译和预览：
+Windows 默认读取 `works/jlu-bachelor-thesis.typ`：
+
+```powershell
+.\tools\Calculate.cmd
+```
+
+Linux/macOS 可执行 `./tools/Calculate.sh`，也可以给两个脚本传入其他文件路径。该计数不等同于学院对正文有效字数的认定。
+
+## 开发
+
+在仓库根目录执行与 CI 相同的检查：
 
 ```bash
-// 编译works
-./compile.cmd
-// 预览works
-./watch.cmd
+python -m pip install -r requirements-dev.txt
+python scripts/check_repository.py
+python tests/test_revival.py
+python scripts/build_release.py --out dist
 ```
 
-我们推荐你在项目根目录下创建一个 `works` 文件夹来存放你的论文文件，将 `template` 文件夹下的所有文件复制进去，并在其中编写你的论文内容。这样可以保持模板文件和你的论文内容的分离，方便管理和更新。
+测试覆盖示例编译、标题与图表编号、授权书勾选、中文数字、字符统计，以及解压后的发布归档能否独立编译。发布目录 `dist/` 是生成物，不提交到仓库。
 
-你可以使用 Crtl+Shift+P 打开命令面板，输入 `Typst Preview` 来打开预览窗口。
+- 贡献流程：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 编码 Agent 指引：[AGENTS.md](AGENTS.md)
+- 发布流程：[RELEASING.md](RELEASING.md)
+- 变更记录：[CHANGELOG.md](CHANGELOG.md)
+- 学校与学院原始要求：[docs/](docs/)
 
-### 使用方式 Ⅱ：在线编辑
+## 已知边界
 
-相似的，由于Typst官方感人的审核速度，我们建议你使用上面的方法。
+- 目前只保留本科入口。不要导入已移除的 `jlu-master`、`jlu-doctor`；它们曾经只是本科模板的别名。
+- 字体、页边距、标题字体与字号、装订顺序和摘要格式并未完成对所有学院规范的逐项确认。相关差异记录在 [格式核对现状](docs/checklist-规范符合性检查.md)，修改前应先确认目标学院的当前要求。
+- 非 Windows 环境的自动验证依赖 Ubuntu CI 和系统字体；本地已验证环境为 Windows。字体缺失产生的回退警告不等同于编译失败。
+- 历史发布 `v1.0.2` 的归档缺少 `core/`、`lib.typ` 和根 `assets/`，且 `typst.toml` 仍写 `1.0.1`。请以本仓库构建的后续归档为准；在维护者发布新版本前，不要使用旧归档作为可编译的完整源码包。
 
-本模板已上传至 Typst Universe，你可以直接在 Typst Web App 中使用：
+## 致谢与许可
 
-1. 访问 [Typst Web App](https://typst.app)
-2. 登录后点击 `Start from template`
-3. 搜索并选择 `universal-jlu-thesis`
-4. 即可开始在线编辑
+设计思路参考 [universal-hit-thesis](https://github.com/hitszosa/universal-hit-thesis)，校徽来源与许可见 [第三方资源说明](assets/licenses/LICENSE-jlshen025-MIT)。`docs/` 中的学校文件用于格式核对，版权归原发布单位。
 
-**Note:** Web App 的排版渲染在浏览器本地执行，实时预览体验与本地编辑相近。
-
-Web App 默认不提供中文字体，建议手动上传以下字体文件以获得最佳排版效果：
-
-- SimSun.ttf（宋体）
-- SimHei.ttf（黑体）
-- Kaiti.ttf（楷体）
-- TimesNewRoman.ttf 及其变体
-
-### 基本使用流程
-
-1. 根据上述方式之一获取模板
-2. 修改论文基本信息（标题、作者、指导教师等）
-3. 按照示例格式，在对应目录编写各章节内容
-4. 在 `refs.bib` 中添加参考文献
-5. 运行编译命令生成 PDF
-
-**Tip:** 推荐使用 VS Code 配合 Tinymist Typst 插件进行编辑，可获得语法高亮、实时预览、代码补全等功能。
-
-## 关于Tools
-`tools` 目录下包含了一个 Python 脚本 `CalculateChineseCharacters.py`，用于统计论文中中文字符的数量。你可以通过以下命令运行该脚本：
-
-```bash
-./tools/Calculate.cmd
-
-// 或者在 Linux/macOS 上
-./tools/Calculate.sh
-```
-
-通常来说，毕业论文的中文字符要求为 20000 字以上（不包括空格和标点符号）。你可以使用这个工具来检查你的论文是否满足这一要求。
-
-## 文件结构
-
-```bash
-universal-jlu-thesis/
-├── core/                          # 核心模板文件
-│   ├── template.typ               # 主模板定义
-│   ├── fonts.typ                  # 字体配置
-│   ├── layout.typ                 # 页面布局
-│   ├── headings.typ               # 标题样式
-│   ├── cover.typ                  # 封面设计
-│   ├── abstract.typ               # 摘要页
-│   ├── toc.typ                    # 目录
-│   ├── figures.typ                # 图表样式
-│   ├── bibliography.typ           # 参考文献
-│   ├── commitment.typ             # 承诺书
-│   ├── authorization.typ          # 授权书
-│   └── utils.typ                  # 工具函数
-├── template/                      # 模板实例
-│   ├── jlu-bachelor-thesis.typ    # 本科毕设主文件
-│   ├── refs.bib                   # 参考文献数据库
-│   ├── gbt-7714-2015-numeric.csl  # 参考文献 CSL 样式
-│   └── assets/                    # 模板资源文件
-├── docs/                          # 文档与官方表格
-│   ├── 参考文献使用说明.md
-│   ├── 版权使用授权书说明.md
-│   ├── 吉林大学本科生毕业论文（设计）撰写要求与书写格式.doc
-│   ├── 附件Z-1：吉林大学本科毕业论文（设计）封面.doc
-│   ├── 附件Z-2：吉林大学本科毕业论文（设计）撰写要求与书写格式.doc
-│   ├── 附件Z-3：计院本科毕业论文（设计）撰写参考模板.doc
-│   └── 21届毕设表格材料/         # 必填与选填表格模板
-├── assets/                        # 项目共用资源
-│   ├── images/                    # 图片资源（如 logo.png）
-│   └── licenses/                  # 第三方许可证文件
-├── scripts/                       # 辅助脚本
-│   └── setup.sh
-├── tools/                         # 工具脚本
-│   ├── CalculateChineseCharacters.py
-│   ├── Calculate.cmd / Calculate.sh
-│   └── CalculateSample.cmd / CalculateSample.sh
-├── lib.typ                        # 库入口文件
-├── template.js                    # 模板生成脚本
-├── typst.toml                     # Typst 包配置
-├── justfile                       # 自动化任务配置
-├── compile.cmd                    # 编译脚本（Windows）
-├── watch.cmd                      # 实时预览脚本（Windows）
-├── thumbnail.png                  # 包缩略图
-├── CHANGELOG.md                   # 更新日志
-├── LICENSE                        # MIT 许可证
-└── README.md                      # 本文件
-```
-
-## 特性与路线图
-
-### 支持的学位类型
-
-- ✓ 本科毕业设计
-- ✗ 硕士学位论文
-- ✗ 博士学位论文
-
-### 已实现的功能
-
-- ✓ 规范的封面设计
-- ✓ 双语摘要支持
-- ✓ 自动生成目录
-- ✓ 参考文献管理
-- ✓ 图表编号和引用
-- ✓ 页脚页码设置
-- ✓ 多级标题样式
-
-## 依赖
-
-### 必选依赖
-
-- **Typst** 0.14.0 或更高版本
-
-### 可选依赖
-
-如需使用高级功能，可引入以下包：
-
-```typst
-// 用于绘制伪代码
-#import "@preview/algo:0.3.6": algo, i, d, comment, code
-
-// 或使用 lovelace
-#import "@preview/lovelace:0.3.0": *
-```
-
-### 字体依赖
-
-为获得最佳排版效果，建议安装以下字体：
-
-- **SimSun**（宋体）- 正文字体
-- **SimHei**（黑体）- 标题字体
-- **Times New Roman** - 英文字体
-- **Kaiti**（楷体）- 备用字体
-
-本模板严格遵循吉林大学的格式要求。详细的格式对照表请参考下文。
-
-## 字号对照表
-
-### 表格一：各个部分对应的字号
-
-| 论文部分      | 字号    | 字体            | pt 值  | 其他格式要求                |
-| ------------- | ------- | --------------- | ------ | --------------------------- |
-| 目录标题      | 三号    | 黑体            | 16pt   | 居中                        |
-| 目录内容      | 四号    | 宋体            | 14pt   | 行距 18 磅                  |
-| 中文摘要标题  | 三号    | 黑体            | 16pt   | 居中                        |
-| 中文摘要内容  | 小四号 | 宋体            | 12pt   | 1.5 倍行距                  |
-| 关键词        | 小四号 | 宋体            | 12pt   |                             |
-| 外文摘要标题  | 三号    | Times New Roman | 16pt   | 居中                        |
-| 外文摘要内容  | 小四号 | Times New Roman | 12pt   | 1.5 倍行距                  |
-| Keywords      | 小四号 | Times New Roman | 12pt   |                             |
-| 正文章标题    | 三号    | 宋体            | 16pt   | 加粗，居中                  |
-| 正文节标题    | 四号    | 宋体            | 14pt   | 加粗，居左                  |
-| 正文条标题    | 小四号 | 宋体            | 12pt   | 不加粗                      |
-| 正文内容      | 小四号 | 宋体            | 12pt   | 1.5 倍行距                  |
-| 结论标题      | 三号    | 宋体            | 16pt   | 居中                        |
-| 结论内容      | 小四号 | 宋体            | 12pt   | 1.5 倍行距                  |
-| 致谢标题      | 三号    | 宋体            | 16pt   | 居中                        |
-| 致谢内容      | 小四号 | 宋体            | 12pt   | 1.5 倍行距                  |
-| 参考文献标题  | 小三号 | 黑体            | 15pt   | 居中                        |
-| 参考文献内容  | 小四号 | 宋体            | 12pt   | 行距 18 磅                  |
-| 图表          | 五号    | 宋体            | 10.5pt |                             |
-
-### 表格二：各个字号所用于的部分
-
-| 字号   | pt 值  | 使用部分                                                                                                                      | 字体要求                  | 格式要求                                |
-| ------ | ------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------------------- |
-| 三号   | 16pt   | 目录标题、中文摘要标题、外文摘要标题、正文章标题、结论标题、致谢标题                                                          | 黑体/宋体/Times New Roman | 根据具体部分要求                        |
-| 小三号 | 15pt   | 参考文献标题                                                                                                                  | 黑体                      | 居中                                    |
-| 四号   | 14pt   | 目录内容、正文节标题                                                                                                          | 宋体                      | 根据具体部分要求                        |
-| 小四号 | 12pt   | 中文摘要内容、关键词、外文摘要内容、Keywords、正文条标题、正文内容、结论内容、致谢内容、参考文献内容                         | 宋体/Times New Roman      | 根据具体部分要求                        |
-| 五号   | 10.5pt | 图表                                                                                                                          | 宋体                      |                                         |
-
-这两个表格可以帮助您快速查找每个部分应该使用的字号，以及每个字号都用在哪些部分，方便您在撰写毕业论文时进行格式设置。
-
-## 已知问题
-
-### 排版相关
-
-- 尽管模板各部分的字体、字号等设置均与官方 Word 模板一致，但段落排版在视觉上可能存在细微差异
-- 这些差异与字符间距、行距、段落间距等因素有关，属于不同排版系统的正常特性
-- 如遇到严重的排版问题，请通过 [GitHub Issues](https://github.com/Islatri/universal-jlu-thesis/issues) 报告
-
-### 参考文献相关
-
-- 当前参考文献格式基于 GB/T 7714-2015 标准实现
-- 某些特殊类型的参考文献（如学位论文）可能存在格式问题
-- Web 版本中可能无法完美支持所有 BibTeX 字段
-
-### 系统兼容性
-
-- 目前主要针对 Windows 系统下的中文字体进行了适配
-- macOS 和 Linux 系统下可能存在字体适配问题
-- 如有兼容性问题，欢迎提交 Issue 或 PR
-
-## 贡献指南
-
-非常欢迎各种形式的贡献！无论是报告 Bug、提出建议，还是提交代码改进，我们都很感谢。
-
-### 我们接受的贡献包括
-
-- 🐛 Bug 报告和修复
-- ✨ 新功能建议和实现
-- 🎨 格式纠正
-- 📝 文档改进
-- 🎓 **研究生论文模板**（硕士、博士等）
-- 💡 代码优化和重构
-
-### 如何贡献
-
-1. Fork 本仓库
-2. 创建新的分支 (`git checkout -b feature/your-feature`)
-3. 提交你的修改 (`git commit -am 'Add some feature'`)
-4. 推送到分支 (`git push origin feature/your-feature`)
-5. 创建一个 Pull Request
-
-### 贡献者风采
-
-感谢所有为这个项目做出贡献的人们！
-
-## 致谢
-
-- 感谢 [universal-hit-thesis](https://github.com/hitszosa/universal-hit-thesis) 为本模板的框架设计和开发思路提供启发
-- 感谢 [JLUThesis](https://github.com/jlshen025/JLUThesis) 提供的吉大毕设 LaTeX 实现参考以及 LOGO
-- 感谢吉林大学提供的官方论文格式规范文档。`docs` 目录包含以下资料：
-  - 参考文献使用说明
-  - 吉林大学本科生毕业论文（设计）撰写要求与书写格式（多个版本）
-  - 通信工程学院本科毕业论文（设计）撰写模板及装订要求
-  - 官方论文格式规范文档，来源于：
-    - [关于开展计算机科学与技术学院 2025 届本科生毕业论文（设计）评阅抽检工作的通知](https://ccst.jlu.edu.cn/info/1056/20364.htm)
-    - [吉林大学本科生毕业论文（设计）撰写要求与书写格式](https://spxy.jlu.edu.cn/__local/0/48/5A/C4E0B85074DF0AC8F53EF5DC713_8439E436_A400.doc?e=.doc)
-    - [通信工程学院 2021 届本科毕业论文（设计）工作安排](https://dce.jlu.edu.cn/info/1026/7840.htm)
-  - 完整的本科毕设必填和选填表格模板（包含任务书、开题报告、中期检查、答辩资格审查、承诺书、答辩记录、评审表等）
-  - 毕业论文资料袋填写模板
-- 感谢所有为项目做出贡献的开发者和用户
-
-## 相关链接
-
-- 📖 [Typst 官方文档](https://typst.app/docs)
-- 📚 [Typst Universe 包列表](https://typst.app/universe)
-- 🏫 [吉林大学官方网站](https://www.jlu.edu.cn)
-- 📄 [论文格式要求参考](https://github.com/Islatri/universal-jlu-thesis/tree/main/docs)
-- 💬 [GitHub 讨论区](https://github.com/Islatri/universal-jlu-thesis/discussions)
-
-## 许可证
-
-本项目采用 MIT 许可证。详见 [LICENSE](./LICENSE) 文件。
-
-这意味着：
-
-- ✅ 你可以自由使用、修改和分发此模板
-- ✅ 用于商业和私人项目
-- ✅ 必须包含许可证声明
-
----
-
-**如果这个项目对你有帮助，请考虑给个 Star ⭐️ 来支持我们！**
-
-## 第三方资源 / Third-party assets
-
-资源：template/assets/images/logo.png
-来源：jlshen025 / JLUThesis（GitHub）
-许可证：MIT License
-署名："logo.png © jlshen025 (JLUThesis), 许可证: MIT License，来源: <https://github.com/jlshen025/JLUThesis/blob/87476eb1a320716c7d1c5711bba10a035868a354/figures/logo.png>"
-说明：MIT 许可证允许再分发和衍生作品，但请保留原始版权声明与许可证文本。如果你将本仓库用于发布/分发（例如上传到 Typst Universe），本图像已标注为 MIT，可随仓库一并分发。
-
-Asset: template/assets/images/logo.png
-Source: jlshen025 / JLUThesis (GitHub)
-License: MIT License
-Attribution: "logo.png © jlshen025 (JLUThesis), License: MIT License, Source: <https://github.com/jlshen025/JLUThesis/blob/87476eb1a320716c7d1c5711bba10a035868a354/figures/logo.png>"
-Note: The MIT license permits redistribution and derivative works provided that the copyright and license text are included. If you publish/distribute this project (for example on Typst Universe), this image is licensed MIT and may be distributed with the repository;
+本项目以 [MIT License](LICENSE) 开源。

@@ -6,8 +6,15 @@
   signature: "学士学位论文（设计）作者签名：",
   signature-img: none,
   signature-height: 2.5em,
-  date: datetime.today(),
+  date: auto,
 ) = {
+  let final-date = if date == auto { datetime.today() } else { date }
+  let display-date = if type(final-date) == str {
+    final-date
+  } else {
+    final-date.display("[year]年[month]月[day]日")
+  }
+
   page[
     #set text(font: ("Times New Roman", "FangSong"), size: 12pt, lang: "zh", region: "cn")
     #set par(leading: 1.5em, first-line-indent: 2em)
@@ -39,7 +46,7 @@
     #v(0.5cm)
 
     #align(right)[
-      #text(size: 14pt, font: fonts.fang)[#date.display("[year]年[month]月[day]日")]#h(4em)
+      #text(size: 14pt, font: fonts.fang)[#display-date]#h(4em)
     ]
   ]
 }
