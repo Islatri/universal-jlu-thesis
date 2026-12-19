@@ -77,7 +77,7 @@ jobs:
         run: python scripts/build_release.py --out dist --expect-version "$VERSION"
 
       - name: Upload build for inspection
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-archives-${{ steps.version.outputs.version }}
           path: dist/
