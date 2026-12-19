@@ -23,7 +23,7 @@ jobs:
         typst-version: ["0.14.0", "0.14.2"]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v7
