@@ -1,9 +1,12 @@
-# 吉林大学毕业设计论文模板
+# 吉林大学毕业设计论文模板 | Jilin University Bachelor Thesis Typst Template
 
 [![GitHub Actions 持续集成状态](https://github.com/Islatri/universal-jlu-thesis/actions/workflows/ci.yml/badge.svg)](https://github.com/Islatri/universal-jlu-thesis/actions/workflows/ci.yml)
+[![Typst package 当前版本](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2FIslatri%2Funiversal-jlu-thesis%2Frefs%2Fheads%2Fmain%2Ftypst.toml&query=%24.package.version&prefix=v&logo=typst&label=package&color=239dae)](https://typst.app/universe/package/universal-jlu-thesis)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-`universal-jlu-thesis` 是面向吉林大学本科毕业论文（设计）的 Typst 模板，采用 `core/` 模块与可直接修改的 `template/` 示例。它是民间开源项目，不是学校或学院的官方发布物。
+`universal-jlu-thesis` 是面向吉林大学本科毕业论文（设计）的模块化 Typst 模板，提供可编辑示例与版本化发布。 | `universal-jlu-thesis` is a modular Typst template for Jilin University undergraduate bachelor's theses, with an editable example and versioned releases.
+
+它是民间开源项目，不是学校或学院的官方发布物。 | It is a community open-source project, not an official publication of the university or its colleges.
 
 ![模板封面](thumbnail.png)
 
