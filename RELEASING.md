@@ -5,24 +5,24 @@
 ## 发布前状态
 
 - 已发布的最新 Tag 是 `v1.0.2`，但该 Tag 对应的 `typst.toml` 仍为 `1.0.1`，发布归档也只包含 `template/` 等文件，不能独立编译。
-- 不要删除或复用已有 Tag，也不要声称旧 `v1.0.2` 归档已修复。下一次发布必须使用大于 `1.0.2` 的新版本号，并生成新的归档。
+- 不要删除或复用已有 Tag，也不要声称旧 `v1.0.2` 归档已修复。下一次发布统一使用 `1.1.0`；它同时高于已发布的 Tag `v1.0.2` 和 Typst Universe 的 `0.1.7`。
 - 没有实际发布时，`CHANGELOG.md` 顶部的 `[Unreleased]` 保持未发布状态。
 
 ## 准备版本
 
 1. 确认目标变更已合并且 [README.md](README.md) 与 [格式核对现状](docs/checklist-规范符合性检查.md) 描述真实。
-2. 把 `typst.toml` 的版本提升到尚未使用的新版本；例如下一步可使用 `1.0.3`，但只有本文的发布步骤完成后才把它写成已发布版本。
-3. 把 `CHANGELOG.md` 的 `[Unreleased]` 整理为 `## [新版本] - YYYY-MM-DD`，并新增空的 `[Unreleased]`。
+2. 确认 `typst.toml` 的版本是尚未发布的 `1.1.0`。仓库已经完成这一步，但只有本文的发布步骤完成后才能把它当作已发布版本。
+3. 在远端发布确认后，把 `CHANGELOG.md` 的 `[Unreleased]` 整理为 `## [1.1.0] - YYYY-MM-DD`，并新增空的 `[Unreleased]`。
 4. 在仓库根目录运行：
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python scripts/check_repository.py
 python tests/test_revival.py
-python scripts/build_release.py --out dist --expect-version 1.0.3 --registry
+python scripts/build_release.py --out dist --expect-version 1.1.0 --registry
 ```
 
-上面的 `1.0.3` 要替换成实际版本。测试会把归档解压到临时目录并真正编译示例，不能用“CI 绿”代替这一步。
+测试会把归档解压到临时目录并真正编译示例，不能用“CI 绿”代替这一步。如果版本号再次变更，必须同步 `typst.toml`、CHANGELOG、Tag、Release 和注册表目录。
 
 ## Tag 与 GitHub Release
 

@@ -18,7 +18,7 @@
 3. 标题编号、前置部分页码、授权书勾选和日期属于行为契约，修改时先加或更新 `tests/fixtures/` 中的合成用例。
 4. 发布归档必须包含 `lib.typ`、`core/`、根 `assets/` 与 `template/`，并能在全新目录用 `--root` 编译；不要退回只打包 `template/` 的旧方式。
 5. 不提交真实论文、签名、个人信息、Token 或 `.env`；不要读取、改动或纳入 `works/`。测试只用固定日期和合成内容。
-6. `typst.toml` 的 `package.version` 是唯一版本源。没有实际发布时不要改版本号或把 `Unreleased` 写成发布日期。
+6. `typst.toml` 的 `package.version` 是唯一版本源，当前待发布版本统一为 `1.1.0`。未经实际发布不要打 Tag，也不要把 `Unreleased` 写成已发布日期。
 7. 除明确更新的已跟踪分发预览外，不提交 `dist/`、临时 PDF、缓存或测试输出。
 
 ## 常用命令

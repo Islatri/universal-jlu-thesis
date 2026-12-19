@@ -32,6 +32,8 @@ cd my-thesis
 typst compile jlu-bachelor-thesis.typ
 ```
 
+本仓库源码的下一发布版本已统一为 `1.1.0`，但在维护者完成发布前，`typst init` 能获取的 Universe 版本仍应以索引为准。
+
 要使用本仓库当前版本和本文列出的修复，请克隆后编译示例：
 
 ```bash
