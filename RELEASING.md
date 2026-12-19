@@ -40,6 +40,8 @@ typst compile --root . template/jlu-bachelor-thesis.typ
 
 `Package and push to registry repo` 是仅手动触发的工作流，默认 `publish=false`。它会生成 `packages/preview/universal-jlu-thesis/<版本>/` 目录结构并单独校验编译。只有维护者配置好 `REGISTRY_TOKEN`、确认目标注册表分支后，才可把 `publish` 设为 `true` 推送新分支；工作流不会强制推送，也不代替上游人工审核。
 
+推送前会检查 fork 远端分支是否已存在，并把新分支建立在 `typst/packages` 上游 `main` 之上，而不是直接使用 fork 的旧 `main`。因此 fork 中未合并的旧 `0.1.8` 提交不会混入 `1.1.0` 的提交范围；如果上游已经存在目标版本或新分支已存在，工作流会拒绝覆盖。
+
 当前 Typst Universe 可查的最新发布仍是 `0.1.7`。README 不把仓库版本或 Tag 当成已发布到 Universe 的证据。
 
 ## 失败时

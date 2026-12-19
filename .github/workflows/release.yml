@@ -22,6 +22,7 @@ concurrency:
 
 env:
   REGISTRY_REPO: Islatri/typst-packages
+  UPSTREAM_REGISTRY_REPO: typst/packages
   PATH_PREFIX: packages/preview
   PKG_NAME: universal-jlu-thesis
 
@@ -85,22 +86,23 @@ jobs:
             echo "未配置 REGISTRY_TOKEN，无法推送注册表分支" >&2
             exit 1
           fi
-          DESTINATION="registry-repo/${PATH_PREFIX}/${PKG_NAME}"
-          mkdir -p "$DESTINATION"
-          if [ -e "$DESTINATION/${VERSION}" ]; then
-            echo "注册表中已存在 ${PKG_NAME} ${VERSION}，拒绝覆盖" >&2
-            exit 1
-          fi
-          cp -r "dist/registry/${PKG_NAME}/${VERSION}" "$DESTINATION/${VERSION}"
           cd registry-repo
           BRANCH="${PKG_NAME}-${VERSION}"
           if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
             echo "远端分支 ${BRANCH} 已存在，拒绝覆盖" >&2
             exit 1
           fi
+          git fetch --no-tags "https://github.com/${UPSTREAM_REGISTRY_REPO}.git" main:refs/remotes/upstream/main
+          DESTINATION="${PATH_PREFIX}/${PKG_NAME}"
+          if git cat-file -e "upstream/main:${DESTINATION}/${VERSION}" 2>/dev/null; then
+            echo "上游注册表中已存在 ${PKG_NAME} ${VERSION}，拒绝覆盖" >&2
+            exit 1
+          fi
+          git switch -c "$BRANCH" upstream/main
+          mkdir -p "$DESTINATION"
+          cp -r "../dist/registry/${PKG_NAME}/${VERSION}" "$DESTINATION/${VERSION}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$BRANCH"
-          git add "${PATH_PREFIX}/${PKG_NAME}/${VERSION}"
+          git add "${DESTINATION}/${VERSION}"
           git commit -m "${PKG_NAME}: ${VERSION}"
           git push origin "HEAD:refs/heads/${BRANCH}"
