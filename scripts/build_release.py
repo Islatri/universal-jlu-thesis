@@ -100,7 +100,20 @@ def select_sources(root: Path, *, archive: bool) -> list[tuple[Path, Path]]:
     return selected
 
 
-def stage_package(root: Path, destination: Path, *, archive: bool) -> None:
+def prepare_registry_template(destination: Path, version: str) -> None:
+    """注册表包的模板必须使用自身包规格，不能相对导入到包外文件。"""
+    path = destination / "template" / "jlu-bachelor-thesis.typ"
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    old = '#import "../lib.typ": jlu-bachelor, formula'
+    new = f'#import "@preview/universal-jlu-thesis:{version}": jlu-bachelor, formula'
+    if text.count(old) != 1:
+        raise ValueError("模板入口必须且只能包含一次相对 lib.typ 导入")
+    path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
+
+
+def stage_package(
+    root: Path, destination: Path, *, archive: bool, version: str | None = None
+) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     for relative, source in select_sources(root, archive=archive):
         target = destination / relative
@@ -109,6 +122,10 @@ def stage_package(root: Path, destination: Path, *, archive: bool) -> None:
     for required in ("typst.toml", "lib.typ", "LICENSE", "README.md"):
         if not (destination / required).is_file():
             raise FileNotFoundError(f"缺少发布所需文件: {required}")
+    if not archive:
+        if version is None:
+            raise ValueError("注册表打包需要目标版本")
+        prepare_registry_template(destination, version)
 
 
 def sha256(path: Path) -> str:
@@ -206,7 +223,7 @@ def build(root: Path, output: Path, *, expected_version: str | None, registry: b
         registry_root = output / "registry" / package["name"] / version
         if registry_root.parent.exists():
             shutil.rmtree(registry_root.parent)
-        stage_package(root, registry_root, archive=False)
+        stage_package(root, registry_root, archive=False, version=version)
 
     shutil.rmtree(staging)
     print(f"已构建 {tar_name}（{tar_path.stat().st_size} bytes）")

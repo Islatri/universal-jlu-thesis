@@ -41,7 +41,12 @@ def run(command: list[str], *, cwd: Path = ROOT) -> subprocess.CompletedProcess[
 
 
 def compile_typst(
-    entry: Path, output: Path, *, root: Path = ROOT, inputs: dict[str, str] | None = None
+    entry: Path,
+    output: Path,
+    *,
+    root: Path = ROOT,
+    inputs: dict[str, str] | None = None,
+    package_path: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
     command = [
         TYPST,
@@ -53,6 +58,8 @@ def compile_typst(
     ]
     for key, value in (inputs or {}).items():
         command[2:2] = ["--input", f"{key}={value}"]
+    if package_path is not None:
+        command[2:2] = ["--package-path", str(package_path)]
     return run(command)
 
 
@@ -288,10 +295,22 @@ class ToolAndPackagingTests(unittest.TestCase):
             registry_root = out / "registry" / package["name"] / package["version"]
             self.assertTrue((registry_root / "lib.typ").is_file())
             self.assertFalse((registry_root / "tests").exists())
+            registry_template = (registry_root / "template" / "jlu-bachelor-thesis.typ").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn(
+                f'#import "@preview/{package["name"]}:{package["version"]}": jlu-bachelor, formula',
+                registry_template,
+            )
+            installed_root = (
+                tmp / "typst-packages" / "preview" / package["name"] / package["version"]
+            )
+            shutil.copytree(registry_root, installed_root)
             result = compile_typst(
-                registry_root / "template" / "jlu-bachelor-thesis.typ",
+                installed_root / "template" / "jlu-bachelor-thesis.typ",
                 tmp / "from-registry.pdf",
-                root=registry_root,
+                root=installed_root,
+                package_path=tmp / "typst-packages",
             )
             self.assertEqual(result.returncode, 0, msg=result.stderr)
             self.assertTrue((tmp / "from-registry.pdf").is_file())
