@@ -52,7 +52,7 @@ jobs:
 
       - name: Upload release build from the latest tested Typst
         if: matrix.typst-version == '0.14.2'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-build
           path: dist/
