@@ -32,7 +32,7 @@ cd my-thesis
 typst compile jlu-bachelor-thesis.typ
 ```
 
-本仓库源码的下一发布版本已统一为 `1.1.0`，但在维护者完成发布前，`typst init` 能获取的 Universe 版本仍应以索引为准。
+本仓库源码当前版本为 `1.1.0`，GitHub Release `v1.1.0` 已发布；Typst Universe 的可用版本以索引与上游 `typst/packages` 审核结果为准，提交通过前 `typst init` 可能仍获取到旧版本。
 
 要使用本仓库当前版本和本文列出的修复，请克隆后编译示例：
 
@@ -94,7 +94,7 @@ python scripts/build_release.py --out dist
 - 目前只保留本科入口。不要导入已移除的 `jlu-master`、`jlu-doctor`；它们曾经只是本科模板的别名。
 - 字体、页边距、标题字体与字号、装订顺序和摘要格式并未完成对所有学院规范的逐项确认。相关差异记录在 [格式核对现状](docs/checklist-规范符合性检查.md)，修改前应先确认目标学院的当前要求。
 - 非 Windows 环境的自动验证依赖 Ubuntu CI 和系统字体；本地已验证环境为 Windows。字体缺失产生的回退警告不等同于编译失败。
-- 历史发布 `v1.0.2` 的归档缺少 `core/`、`lib.typ` 和根 `assets/`，且 `typst.toml` 仍写 `1.0.1`。请以本仓库构建的后续归档为准；在维护者发布新版本前，不要使用旧归档作为可编译的完整源码包。
+- 历史发布 `v1.0.2` 的归档缺少 `core/`、`lib.typ` 和根 `assets/`，且 `typst.toml` 仍写 `1.0.1`。请使用 `v1.1.0` 或更新版本构建的完整归档，不要继续使用旧 `v1.0.2` 作为可编译源码包。
 
 ## 致谢与许可
 
