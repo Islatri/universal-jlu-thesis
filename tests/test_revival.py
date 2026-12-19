@@ -302,6 +302,9 @@ class ToolAndPackagingTests(unittest.TestCase):
                 f'#import "@preview/{package["name"]}:{package["version"]}": jlu-bachelor, formula',
                 registry_template,
             )
+            self.assertNotIn("../assets/", registry_template)
+            self.assertIn('image("/assets/images/logo.png"', registry_template)
+            self.assertTrue((registry_root / "template" / "assets" / "images" / "logo.png").is_file())
             installed_root = (
                 tmp / "typst-packages" / "preview" / package["name"] / package["version"]
             )
@@ -314,6 +317,27 @@ class ToolAndPackagingTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, msg=result.stderr)
             self.assertTrue((tmp / "from-registry.pdf").is_file())
+            initialized = tmp / "initialized-thesis"
+            init = run(
+                [
+                    TYPST,
+                    "init",
+                    f"@preview/{package['name']}:{package['version']}",
+                    str(initialized),
+                    "--package-path",
+                    str(tmp / "typst-packages"),
+                ]
+            )
+            self.assertEqual(init.returncode, 0, msg=init.stderr)
+            self.assertTrue((initialized / "assets" / "images" / "logo.png").is_file())
+            result = compile_typst(
+                initialized / "jlu-bachelor-thesis.typ",
+                tmp / "from-init.pdf",
+                root=initialized,
+                package_path=tmp / "typst-packages",
+            )
+            self.assertEqual(result.returncode, 0, msg=result.stderr)
+            self.assertTrue((tmp / "from-init.pdf").is_file())
 
             with self.assertRaises(ValueError):
                 build_module.build(ROOT, tmp / "wrong", expected_version="0.0.0", registry=False)

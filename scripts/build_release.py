@@ -101,14 +101,20 @@ def select_sources(root: Path, *, archive: bool) -> list[tuple[Path, Path]]:
 
 
 def prepare_registry_template(destination: Path, version: str) -> None:
-    """注册表包的模板必须使用自身包规格，不能相对导入到包外文件。"""
+    """注册表包 init 后只会复制 template/，因此模板必须自包含且使用自身包规格。"""
     path = destination / "template" / "jlu-bachelor-thesis.typ"
     text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     old = '#import "../lib.typ": jlu-bachelor, formula'
     new = f'#import "@preview/universal-jlu-thesis:{version}": jlu-bachelor, formula'
     if text.count(old) != 1:
         raise ValueError("模板入口必须且只能包含一次相对 lib.typ 导入")
-    path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="\n")
+    text = text.replace(old, new, 1)
+    if '/assets/images/logo.png' not in text:
+        raise ValueError("模板入口没有找到预期的项目根 logo.png 引用")
+    logo = destination / "template" / "assets" / "images" / "logo.png"
+    logo.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(destination / "assets" / "images" / "logo.png", logo)
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def stage_package(
