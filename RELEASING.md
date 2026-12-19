@@ -48,5 +48,6 @@ typst compile --root . template/jlu-bachelor-thesis.typ
 
 - 版本不匹配：核对 Tag 名与 `typst.toml`，使用新的版本号，不改旧 Tag。
 - 归档编译失败：查看解压后的缺失路径，修正 `scripts/build_release.py` 并在本地重跑测试。
+- 归档内容检查失败：确认发布清单来自 `git ls-files --cached --others --exclude-standard`，没有被 `.gitignore` 忽略的签名、论文图片、缓存或 `works/` 内容。不要通过放宽断言来“修复”失败。
 - Release 已存在：工作流会补充或覆盖同名附件；先检查已有附件是否属于同一次发布，避免覆盖其他版本。
 - Registry 推送失败：检查 Token、分支是否已存在；不要使用 `--force` 覆盖上游分支。

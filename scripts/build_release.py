@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import re
 import shutil
+import subprocess
 import sys
 import tarfile
 import tomllib
@@ -49,35 +50,65 @@ def read_package(root: Path = ROOT) -> dict:
     return package
 
 
-def copy_item(source: Path, destination: Path) -> None:
-    if source.is_dir():
-        shutil.copytree(source, destination, ignore=should_ignore)
-    elif source.is_file():
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, destination)
-    else:
-        raise FileNotFoundError(f"缺少发布所需文件: {source}")
-
-
-def should_ignore(directory: str, names: list[str]) -> set[str]:
-    ignored = set()
-    for name in names:
-        path = Path(directory) / name
-        if name in EXCLUDED_NAMES or path.suffix.lower() in EXCLUDED_SUFFIXES:
-            ignored.add(name)
-        elif name == "__pycache__":
-            ignored.add(name)
-    return ignored
-
-
-def stage_package(destination: Path, *, archive: bool) -> None:
-    destination.mkdir(parents=True, exist_ok=True)
+def select_sources(root: Path, *, archive: bool) -> list[tuple[Path, Path]]:
+    """只选择 Git 跟踪或未被忽略的新文件，绝不把忽略文件打进归档。"""
     files = SHARED_FILES + (ARCHIVE_ONLY_FILES if archive else ())
     dirs = SHARED_DIRS + (ARCHIVE_ONLY_DIRS if archive else ())
-    for relative in files:
-        copy_item(ROOT / relative, destination / relative)
-    for relative in dirs:
-        copy_item(ROOT / relative, destination / relative)
+    try:
+        result = subprocess.run(
+            [
+                "git",
+                "ls-files",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+                "-z",
+                "--",
+                *files,
+                *dirs,
+            ],
+            cwd=root,
+            capture_output=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ValueError("无法通过 Git 枚举发布文件；请在 Git 工作区中运行构建") from exc
+
+    selected: list[tuple[Path, Path]] = []
+    for raw in result.stdout.split(b"\0"):
+        if not raw:
+            continue
+        relative = Path(raw.decode("utf-8"))
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError(f"Git 返回了不安全的路径: {relative}")
+        if relative.parts[0] not in dirs and not (
+            len(relative.parts) == 1 and relative.parts[0] in files
+        ):
+            continue
+        if (
+            relative.name in EXCLUDED_NAMES
+            or "__pycache__" in relative.parts
+            or relative.suffix.lower() in EXCLUDED_SUFFIXES
+        ):
+            continue
+        source = root / relative
+        if not source.is_file():
+            continue
+        if source.is_symlink():
+            raise ValueError(f"发布文件不能是符号链接: {relative}")
+        selected.append((relative, source))
+    return selected
+
+
+def stage_package(root: Path, destination: Path, *, archive: bool) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    for relative, source in select_sources(root, archive=archive):
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    for required in ("typst.toml", "lib.typ", "LICENSE", "README.md"):
+        if not (destination / required).is_file():
+            raise FileNotFoundError(f"缺少发布所需文件: {required}")
 
 
 def sha256(path: Path) -> str:
@@ -156,7 +187,7 @@ def build(root: Path, output: Path, *, expected_version: str | None, registry: b
 
     base_name = f"{package['name']}-{version}"
     archive_root = staging / base_name
-    stage_package(archive_root, archive=True)
+    stage_package(root, archive_root, archive=True)
 
     zip_name = f"{base_name}.zip"
     tar_name = f"{base_name}.tar.gz"
@@ -175,7 +206,7 @@ def build(root: Path, output: Path, *, expected_version: str | None, registry: b
         registry_root = output / "registry" / package["name"] / version
         if registry_root.parent.exists():
             shutil.rmtree(registry_root.parent)
-        stage_package(registry_root, archive=False)
+        stage_package(root, registry_root, archive=False)
 
     shutil.rmtree(staging)
     print(f"已构建 {tar_name}（{tar_path.stat().st_size} bytes）")

@@ -168,6 +168,32 @@ class TypstRegressionTests(unittest.TestCase):
 
 
 class ToolAndPackagingTests(unittest.TestCase):
+    def test_staging_ignores_private_untracked_files(self) -> None:
+        build_module = load_module("build_release_sources", ROOT / "scripts" / "build_release.py")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "assets" / "images").mkdir(parents=True)
+            (root / "core").mkdir()
+            (root / ".gitignore").write_text(
+                "assets/images/*.png\n!assets/images/logo.png\n", encoding="utf-8"
+            )
+            (root / "assets" / "images" / "logo.png").write_bytes(b"public-logo")
+            (root / "assets" / "images" / "private-sign.png").write_bytes(b"do-not-package")
+            (root / "core" / "new.typ").write_text("new tracked or unignored", encoding="utf-8")
+            init = run(["git", "init", "-q"], cwd=root)
+            self.assertEqual(init.returncode, 0, msg=init.stderr)
+            add = run(["git", "add", ".gitignore", "assets/images/logo.png"], cwd=root)
+            self.assertEqual(add.returncode, 0, msg=add.stderr)
+            selected = {
+                path.as_posix()
+                for path, _ in build_module.select_sources(root, archive=False)
+            }
+            self.assertEqual(
+                selected,
+                {"assets/images/logo.png", "core/new.typ"},
+                msg="打包清单必须包含公开文件，同时排除 .gitignore 命中的私有文件",
+            )
+
     def test_chinese_character_counter(self) -> None:
         module = load_module("character_counter", ROOT / "tools" / "CalculateChineseCharacters.py")
         with tempfile.TemporaryDirectory() as temporary:
@@ -221,6 +247,13 @@ class ToolAndPackagingTests(unittest.TestCase):
                 self.assertIn(f"{base}/docs/参考文献使用说明.md", names)
                 self.assertIn(f"{base}/tests/test_revival.py", names)
                 self.assertFalse(any(name.lower().endswith(".pdf") for name in names))
+                image_assets = {
+                    name
+                    for name in names
+                    if name.startswith(f"{base}/assets/images/") and not name.endswith("/")
+                }
+                self.assertEqual(image_assets, {f"{base}/assets/images/logo.png"})
+                self.assertFalse(any("sign" in name.lower() for name in names))
                 archive.extractall(tmp / "unzipped")
 
             with tarfile.open(tar_path) as archive:
@@ -229,6 +262,12 @@ class ToolAndPackagingTests(unittest.TestCase):
                 self.assertIn(f"{base}/core/template.typ", tar_names)
                 self.assertIn(f"{base}/template/refs.bib", tar_names)
                 self.assertFalse(any(name.lower().endswith(".pdf") for name in tar_names))
+                tar_images = {
+                    name
+                    for name in tar_names
+                    if name.startswith(f"{base}/assets/images/") and not name.endswith("/")
+                }
+                self.assertEqual(tar_images, {f"{base}/assets/images/logo.png"})
 
             checksums = {}
             for line in (out / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():

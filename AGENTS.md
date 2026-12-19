@@ -16,7 +16,7 @@
 1. 结论、致谢和参考文献由 `jlu-thesis` 在正文后插入，示例与夹具不得重复写同名一级标题。
 2. 图表编号必须由 `figure-options.numbering-style` 控制；`global`、`chapter`、`chapter-dash` 三种模式都要有回归断言。
 3. 标题编号、前置部分页码、授权书勾选和日期属于行为契约，修改时先加或更新 `tests/fixtures/` 中的合成用例。
-4. 发布归档必须包含 `lib.typ`、`core/`、根 `assets/` 与 `template/`，并能在全新目录用 `--root` 编译；不要退回只打包 `template/` 的旧方式。
+4. 发布归档必须包含 `lib.typ`、`core/`、根 `assets/` 与 `template/`，并能在全新目录用 `--root` 编译；不要退回只打包 `template/` 的旧方式。打包清单只能来自 Git 跟踪或未被忽略的新文件，不能直接复制整个目录。
 5. 不提交真实论文、签名、个人信息、Token 或 `.env`；不要读取、改动或纳入 `works/`。测试只用固定日期和合成内容。
 6. `typst.toml` 的 `package.version` 是唯一版本源，当前待发布版本统一为 `1.1.0`。未经实际发布不要打 Tag，也不要把 `Unreleased` 写成已发布日期。
 7. 除明确更新的已跟踪分发预览外，不提交 `dist/`、临时 PDF、缓存或测试输出。
